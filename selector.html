@@ -71,6 +71,30 @@
             </div>
         </div>
 
+        <section class="videos-section" style="margin:24px 0;">
+            <h2 style="text-align:center;margin-bottom:16px;">🎬 Videos de tu boda</h2>
+            <style>
+                .videos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+                .video-card{display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,.06);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.15);transition:transform .2s}
+                .video-card:hover{transform:translateY(-3px)}
+                .video-card .thumb{position:relative;aspect-ratio:16/9;background:#000 center/cover no-repeat}
+                .video-card .thumb::after{content:"▶";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.2rem;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+                .video-card .info{padding:10px 12px}
+                .video-card .t{font-weight:600;display:block}
+                .video-card .d{opacity:.7;font-size:.9em}
+            </style>
+            <div class="videos-grid">
+                <a class="video-card" href="https://youtu.be/dfT27tU_YWE" target="_blank" rel="noopener"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/dfT27tU_YWE/hqdefault.jpg)"></div><div class="info"><span class="t">Película Completa</span><span class="d">2:19:00</span></div></a>
+                <a class="video-card" href="https://youtu.be/vj8AfKDEQHM" target="_blank" rel="noopener"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/vj8AfKDEQHM/hqdefault.jpg)"></div><div class="info"><span class="t">Versión Especial Solo Novios</span><span class="d">29:54</span></div></a>
+                <a class="video-card" href="https://youtu.be/z77gzacdqbk" target="_blank" rel="noopener"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/z77gzacdqbk/hqdefault.jpg)"></div><div class="info"><span class="t">Desde el Cielo · Dron 4K</span><span class="d">2:38</span></div></a>
+                <a class="video-card" href="https://youtube.com/shorts/UlqegCge1Xk" target="_blank" rel="noopener"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/UlqegCge1Xk/hqdefault.jpg)"></div><div class="info"><span class="t">Reel 1 — Resumen</span><span class="d">0:56</span></div></a>
+                <a class="video-card" href="https://youtube.com/shorts/wzlhNL8GWyk" target="_blank" rel="noopener"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/wzlhNL8GWyk/hqdefault.jpg)"></div><div class="info"><span class="t">Reel 2 — Amor y Votos</span><span class="d">0:57</span></div></a>
+                <a class="video-card" href="https://youtube.com/shorts/AdPeOBKcJ9w" target="_blank" rel="noopener"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/AdPeOBKcJ9w/hqdefault.jpg)"></div><div class="info"><span class="t">Reel 3 — Detrás de Cámaras</span><span class="d">0:50</span></div></a>
+                <a class="video-card" href="https://youtube.com/shorts/BBV26e6CPfk" target="_blank" rel="noopener"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/BBV26e6CPfk/hqdefault.jpg)"></div><div class="info"><span class="t">Reel 4 — Vals, Ramo y Víbora</span><span class="d">0:55</span></div></a>
+                <a class="video-card" href="https://youtube.com/shorts/6SA20CP8M04" target="_blank" rel="noopener"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/6SA20CP8M04/hqdefault.jpg)"></div><div class="info"><span class="t">Reel 5 — Dron 4K Aéreo</span><span class="d">0:52</span></div></a>
+            </div>
+        </section>
+
         <section class="gallery-section">
             <div class="photos-grid" id="photosGrid"></div>
         </section>
