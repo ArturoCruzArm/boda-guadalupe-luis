@@ -3550,6 +3550,22 @@ function updateCard(index) {
     card.classList.toggle('hidden', !show);
 }
 
+function deleteCurrentSelection() {
+    if (currentPhotoIndex === null) return;
+    if (!confirm('¿Borrar la selección de esta foto? Se sincronizará con todos los dispositivos.')) return;
+    const idx = currentPhotoIndex;
+    if (photoSelections[idx]) {
+        delete photoSelections[idx];
+        saveSelections(idx);
+    }
+    document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+    updateCard(idx);
+    updateStats();
+    updateFilterButtons();
+    closeModal();
+    showToast('Selección borrada', 'success');
+}
+
 function saveModalSelection() {
     if (currentPhotoIndex === null) return;
     const selectedCategories = {};
@@ -3671,6 +3687,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.modal-close')?.addEventListener('click', closeModal);
     document.getElementById('btnCancelSelection')?.addEventListener('click', closeModal);
     document.getElementById('btnSaveSelection')?.addEventListener('click', saveModalSelection);
+    document.getElementById('btnDeleteSelection')?.addEventListener('click', deleteCurrentSelection);
 
     document.querySelectorAll('.option-btn').forEach(btn => {
         btn.addEventListener('click', () => { btn.classList.toggle('selected'); updateCopiasRow(); });
@@ -3725,6 +3742,8 @@ document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
         saveSelections();
         try { localStorage.setItem(KEY_SCROLL, window.scrollY); } catch (e) {}
+    } else if (typeof window.sbRefreshSelections === 'function') {
+        window.sbRefreshSelections();
     }
 });
 
