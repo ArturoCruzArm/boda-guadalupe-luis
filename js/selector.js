@@ -2882,6 +2882,194 @@ const photoCatalog = [
   {
     "index": 9483,
     "file": "img/DSC_9483.webp?v=20261129-1"
+  },
+  {
+    "index": 20001,
+    "file": "img/CAP_01_Salida_Casa_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20002,
+    "file": "img/CAP_02_Caravana_Camioneta_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20003,
+    "file": "img/CAP_03_Llegada_Templo_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20004,
+    "file": "img/CAP_04_Bendicion_Entrada_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20005,
+    "file": "img/CAP_04_Bendicion_Entrada_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20006,
+    "file": "img/CAP_05_Ceremonia_Altar_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20007,
+    "file": "img/CAP_05_Ceremonia_Altar_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20008,
+    "file": "img/CAP_06_Primer_Plano_Novios_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20009,
+    "file": "img/CAP_07_Votos_Mano_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20010,
+    "file": "img/CAP_07_Votos_Mano_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20011,
+    "file": "img/CAP_08_Anillos_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20012,
+    "file": "img/CAP_08_Anillos_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20013,
+    "file": "img/CAP_08_Anillos_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20014,
+    "file": "img/CAP_09_Arras_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20015,
+    "file": "img/CAP_09_Arras_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20016,
+    "file": "img/CAP_10_Lazo_Arrodillados_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20017,
+    "file": "img/CAP_10_Lazo_Arrodillados_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20018,
+    "file": "img/CAP_11_Salida_Arroz_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20019,
+    "file": "img/CAP_12_Balneario_Kiosco_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20020,
+    "file": "img/CAP_12_Balneario_Kiosco_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20021,
+    "file": "img/CAP_13_Balneario_Glorieta_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20022,
+    "file": "img/CAP_13_Balneario_Glorieta_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20023,
+    "file": "img/CAP_14_Balneario_Lago_Hija_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20024,
+    "file": "img/CAP_14_Balneario_Lago_Hija_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20025,
+    "file": "img/CAP_15_Balneario_Retrato_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20026,
+    "file": "img/CAP_15_Balneario_Retrato_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20027,
+    "file": "img/CAP_16_Palabras_Amor_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20028,
+    "file": "img/CAP_17_Mesa_Principal_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20029,
+    "file": "img/CAP_17_Mesa_Principal_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20030,
+    "file": "img/CAP_18_Baile_Damas_Dia_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20031,
+    "file": "img/CAP_19_Entrada_Nocturna_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20032,
+    "file": "img/CAP_20_Mesa_Hijos_Noche_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20033,
+    "file": "img/CAP_20_Mesa_Hijos_Noche_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20034,
+    "file": "img/CAP_21_Vals_En_Vivo_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20035,
+    "file": "img/CAP_21_Vals_En_Vivo_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20036,
+    "file": "img/CAP_21_Vals_En_Vivo_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20037,
+    "file": "img/CAP_22_Vals_Chisperos_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20038,
+    "file": "img/CAP_22_Vals_Chisperos_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20039,
+    "file": "img/CAP_23_Vals_Familiar_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20040,
+    "file": "img/CAP_23_Vals_Familiar_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20041,
+    "file": "img/CAP_24_Ramo_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20042,
+    "file": "img/CAP_24_Ramo_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20043,
+    "file": "img/CAP_24_Ramo_03.webp?v=20261202-1"
+  },
+  {
+    "index": 20044,
+    "file": "img/CAP_25_Vibora_Mar_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20045,
+    "file": "img/CAP_26_La_Liga_01.webp?v=20261202-1"
+  },
+  {
+    "index": 20046,
+    "file": "img/CAP_26_La_Liga_02.webp?v=20261202-1"
+  },
+  {
+    "index": 20047,
+    "file": "img/CAP_27_Pastel_Brindis_02.webp?v=20261202-1"
   }
 ];
 const photos = [];
