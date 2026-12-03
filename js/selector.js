@@ -3161,7 +3161,7 @@ function swipeSaveAndNext() {
         if (btn.classList.contains('selected')) hasAnySelection = true;
     });
     if (hasAnySelection) {
-        photoSelections[currentPhotoIndex] = selectedCategories;
+        photoSelections[currentPhotoIndex] = addCopias(selectedCategories);
     } else {
         const idx = currentPhotoIndex;
         delete photoSelections[idx];
@@ -3207,6 +3207,25 @@ async function clearAllSelections() {
 // ========================================
 // STATS FUNCTIONS
 // ========================================
+// ── Copias por foto (solo impresión) ──
+const copiasDe = (sel) => (sel && sel.impresion) ? Math.max(1, parseInt(sel.copias, 10) || 1) : 0;
+function getModalCopias() {
+    return Math.max(1, Math.min(20, parseInt(document.getElementById('copiasVal')?.textContent, 10) || 1));
+}
+function setModalCopias(n) {
+    const v = document.getElementById('copiasVal');
+    if (v) v.textContent = Math.max(1, Math.min(20, n || 1));
+}
+function updateCopiasRow() {
+    const row = document.getElementById('copiasRow');
+    const imp = document.querySelector('.option-btn.impresion');
+    if (row) row.style.display = imp && imp.classList.contains('selected') ? 'flex' : 'none';
+}
+function addCopias(sel) {
+    if (sel.impresion) { const c = getModalCopias(); if (c > 1) sel.copias = c; }
+    return sel;
+}
+
 function getStats() {
     const stats = {
         impresion: 0,
@@ -3217,7 +3236,7 @@ function getStats() {
 
     Object.entries(photoSelections).forEach(([index, selection]) => {
         if (!photos[index]) return;
-        if (selection.impresion) stats.impresion++;
+        if (selection.impresion) { stats.impresion += copiasDe(selection); stats.fotosImpresion = (stats.fotosImpresion || 0) + 1; }
         if (selection.invitacion) stats.invitacion++;
         if (selection.descartada) stats.descartada++;
     });
@@ -3303,7 +3322,7 @@ function renderGallery() {
         let badgesHTML = '';
         if (hasAny) {
             badgesHTML = '<div class="photo-badges">';
-            if (selection.impresion) badgesHTML += '<span class="badge badge-impresion">📸 Impresión</span>';
+            if (selection.impresion) badgesHTML += `<span class="badge badge-impresion">📸 Impresión${copiasDe(selection) > 1 ? ' ×' + copiasDe(selection) : ''}</span>`;
             if (selection.invitacion) badgesHTML += '<span class="badge badge-invitacion">🖼️ Ampliación</span>';
             if (selection.descartada) badgesHTML += '<span class="badge badge-descartada">❌ Descartada</span>';
             badgesHTML += '</div>';
@@ -3437,6 +3456,8 @@ function openModal(index) {
         const category = btn.dataset.category;
         btn.classList.toggle('selected', selection[category] === true);
     });
+    setModalCopias(copiasDe(selection) || 1);
+    updateCopiasRow();
 
     modal.classList.add('active');
     updateNavigationButtons();
@@ -3474,7 +3495,7 @@ function saveCurrentSelections() {
     });
     const before = JSON.stringify(photoSelections[currentPhotoIndex] || null);
     if (hasAnySelection) {
-        photoSelections[currentPhotoIndex] = selectedCategories;
+        photoSelections[currentPhotoIndex] = addCopias(selectedCategories);
     } else {
         delete photoSelections[currentPhotoIndex];
     }
@@ -3513,7 +3534,7 @@ function updateCard(index) {
     if (hasAny) {
         const badges = document.createElement('div');
         badges.className = 'photo-badges';
-        if (selection.impresion) badges.innerHTML += '<span class="badge badge-impresion">📸 Impresión</span>';
+        if (selection.impresion) badges.innerHTML += `<span class="badge badge-impresion">📸 Impresión${copiasDe(selection) > 1 ? ' ×' + copiasDe(selection) : ''}</span>`;
         if (selection.invitacion) badges.innerHTML += '<span class="badge badge-invitacion">🖼️ Ampliación</span>';
         if (selection.descartada) badges.innerHTML += '<span class="badge badge-descartada">❌ Descartada</span>';
         card.appendChild(badges);
@@ -3540,7 +3561,7 @@ function saveModalSelection() {
         if (isSelected) hasAnySelection = true;
     });
     if (hasAnySelection) {
-        photoSelections[currentPhotoIndex] = selectedCategories;
+        photoSelections[currentPhotoIndex] = addCopias(selectedCategories);
     } else {
         delete photoSelections[currentPhotoIndex];
     }
@@ -3560,13 +3581,14 @@ function generateTextSummary(detalle = false) {
     const fotosAdicionales = Math.max(0, stats.impresion - LIMITES.impresion);
     const costoExtra = fotosAdicionales * COSTO_FOTO_ADICIONAL;
 
-    let summary = '💍 SELECCIÓN DE FOTOS - BODA JENNIFER & CARLOS\n';
+    let summary = `💍 SELECCIÓN DE FOTOS - BODA ${CONFIG.nombre.toUpperCase()}\n`;
     summary += '═══════════════════════════════════════════════════\n\n';
     summary += `📋 SEGÚN CONTRATO:\n`;
     summary += `   📸 Impresión incluida: ${LIMITES.impresion} fotos\n\n`;
     summary += `📊 RESUMEN ACTUAL:\n`;
     summary += `   Total de fotos disponibles: ${visiblePhotoIndexes.length}\n`;
     summary += `   📸 Para impresión: ${stats.impresion}/${LIMITES.impresion} ${stats.impresion === LIMITES.impresion ? '✓' : stats.impresion > LIMITES.impresion ? '⚠️ ADICIONALES' : ''}\n`;
+    if ((stats.fotosImpresion || 0) !== stats.impresion) summary += `      (${stats.fotosImpresion} fotos distintas, contando copias extra)\n`;
     summary += `   🖼️ Para ampliación: ${stats.invitacion}/${LIMITES.invitacion}\n`;
     summary += `   ❌ Descartadas: ${stats.descartada}\n`;
     summary += `   ⭕ Sin clasificar: ${stats.sinClasificar}\n\n`;
@@ -3581,7 +3603,7 @@ function generateTextSummary(detalle = false) {
     if (detalle) {
         const lista = (cat) => photos.map((p, i) => ({ p, i }))
             .filter(({ i }) => photoSelections[i] && photoSelections[i][cat])
-            .map(({ p, i }) => `   Foto ${photoNumber(i)} (${fileOf(p)})`).join('\n') || '   (ninguna)';
+            .map(({ p, i }) => `   Foto ${photoNumber(i)} (${fileOf(p)})${cat === 'impresion' && copiasDe(photoSelections[i]) > 1 ? ' — ' + copiasDe(photoSelections[i]) + ' copias' : ''}`).join('\n') || '   (ninguna)';
         summary += `📸 FOTOS PARA IMPRESIÓN:\n${lista('impresion')}\n\n`;
         summary += `🖼️ FOTO PARA AMPLIACIÓN:\n${lista('invitacion')}\n\n`;
     }
@@ -3651,8 +3673,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btnSaveSelection')?.addEventListener('click', saveModalSelection);
 
     document.querySelectorAll('.option-btn').forEach(btn => {
-        btn.addEventListener('click', () => btn.classList.toggle('selected'));
+        btn.addEventListener('click', () => { btn.classList.toggle('selected'); updateCopiasRow(); });
     });
+    document.getElementById('copiasMenos')?.addEventListener('click', () => setModalCopias(getModalCopias() - 1));
+    document.getElementById('copiasMas')?.addEventListener('click', () => setModalCopias(getModalCopias() + 1));
 
     const photoModal = document.getElementById('photoModal');
     if (photoModal) {

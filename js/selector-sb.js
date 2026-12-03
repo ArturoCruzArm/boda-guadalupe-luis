@@ -28,12 +28,14 @@
     }
 
     function baseSelection(sel) {
-        return {
+        var clean0 = {
             ampliacion: !!(sel && sel.ampliacion),
             impresion: !!(sel && sel.impresion),
             invitacion: !!(sel && sel.invitacion),
             descartada: !!(sel && sel.descartada)
         };
+        if (sel && sel.impresion && parseInt(sel.copias, 10) > 1) clean0.copias = Math.min(20, parseInt(sel.copias, 10));
+        return clean0;
     }
 
     function hasAny(sel) {
