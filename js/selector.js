@@ -3135,88 +3135,21 @@ async function loadSelections(isPoll = false) {
         } catch(e) { photoSelections = {}; }
     }
 
-    if (!sbDisponible) return;
-    try {
-        const evento_id = await sbGetEventoId();
-        if (!evento_id) { sbDisponible = false; return; }
-
-        const r = await fetch(
-            `${SUPABASE_URL}/rest/v1/selecciones?evento_id=eq.${evento_id}&select=foto_index,impresion,invitacion,descartada`,
-            { headers: SB_HEADERS }
-        );
-        if (!r.ok) throw new Error(r.status);
-        const rows = await r.json();
-
-        const sbSelections = {};
-        rows.forEach(row => {
-            if (row.impresion || row.invitacion || row.descartada) {
-                sbSelections[row.foto_index] = {
-                    impresion: row.impresion,
-                    invitacion: row.invitacion,
-                    descartada: row.descartada
-                };
-            }
-        });
-
-        if (!isPoll) {
-            // Carga inicial: merge y migrar localStorage a Supabase para que otros lo vean
-            const merged = {...sbSelections};
-            Object.entries(photoSelections).forEach(([idx, sel]) => {
-                if (sel.impresion || sel.invitacion || sel.descartada) merged[idx] = sel;
-            });
-            photoSelections = merged;
-            if (Object.keys(photoSelections).length > 0) {
-                sbSyncSelections().catch(e => console.warn('[Supabase] Migración:', e.message));
-            }
-            sbRegistrarVisita('selector');
-            mostrarBannerSinSeleccion();
-        } else {
-            // Polling: Supabase es la verdad compartida, reemplaza estado local
-            photoSelections = sbSelections;
-        }
-
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(photoSelections)); } catch(e) {}
-        renderGallery(); setupLazyLoad(); updateStats(); updateFilterButtons();
-    } catch(e) {
-        console.warn('[Supabase] Usando localStorage:', e.message);
-        sbDisponible = false;
-    }
+    // La carga remota, la migración de localStorage, el realtime y el polling
+    // los hace js/selector-sb.js (formato code_version 3 con reloj por foto).
 }
 
-async function saveSelections() {
-    // 1. localStorage siempre primero
+// Guarda en localStorage y sincroniza con Supabase la foto indicada.
+function saveSelections(idx) {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(photoSelections));
     } catch(e) {
         showToast('Error al guardar. Verifica el espacio del navegador.', 'error');
     }
-
-    // 2. Sincronizar con Supabase en background (no bloqueante)
-    if (!sbDisponible) return;
-    sbSyncSelections().catch(e => { console.warn('[Supabase] Sync error:', e.message); });
-}
-
-async function sbSyncSelections() {
-    const snapshot = {...photoSelections}; // snapshot BEFORE any await
-    const evento_id = await sbGetEventoId();
-    if (!evento_id) return;
-
-    const rows = Object.entries(snapshot).map(([idx, sel]) => ({
-        evento_id,
-        session_id:  SESSION_ID,
-        foto_index:  parseInt(idx),
-        impresion:   sel.impresion  || false,
-        invitacion:  sel.invitacion || false,
-        descartada:  sel.descartada || false,
-    }));
-
-    if (rows.length === 0) return;
-
-    await fetch(`${SUPABASE_URL}/rest/v1/selecciones?on_conflict=evento_id,foto_index`, {
-        method: 'POST',
-        headers: { ...SB_HEADERS, 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify(rows)
-    });
+    if (idx === undefined || idx === null) return;
+    const sel = photoSelections[idx];
+    const p = sel ? window.sbSaveSelection?.(idx, sel) : window.sbDeleteSelection?.(idx);
+    if (p && p.catch) p.catch(e => console.warn('[Supabase] Sync:', e.message));
 }
 
 function swipeSaveAndNext() {
@@ -3232,9 +3165,8 @@ function swipeSaveAndNext() {
     } else {
         const idx = currentPhotoIndex;
         delete photoSelections[idx];
-        if (sbDisponible) sbDeleteSelection(idx).catch(e => console.warn('[Supabase] Delete:', e.message));
     }
-    saveSelections();
+    saveSelections(currentPhotoIndex);
     updateCard(currentPhotoIndex);
     updateStats();
     updateFilterButtons();
@@ -3247,8 +3179,7 @@ function swipeClearAndNext() {
     const idx = currentPhotoIndex;
     if (photoSelections[idx]) {
         delete photoSelections[idx];
-        if (sbDisponible) sbDeleteSelection(idx).catch(e => console.warn('[Supabase] Delete:', e.message));
-        saveSelections();
+        saveSelections(idx);
         updateCard(idx);
         updateStats();
         updateFilterButtons();
@@ -3258,29 +3189,11 @@ function swipeClearAndNext() {
     showToast('Selección quitada', 'success');
 }
 
-async function sbDeleteSelection(foto_index) {
-    const evento_id = await sbGetEventoId();
-    if (!evento_id) return;
-    await fetch(
-        `${SUPABASE_URL}/rest/v1/selecciones?evento_id=eq.${evento_id}&foto_index=eq.${foto_index}`,
-        { method: 'DELETE', headers: SB_HEADERS }
-    );
-}
-
 async function clearAllSelections() {
     if (confirm('¿Estás seguro de que quieres borrar TODAS las selecciones? Esta acción no se puede deshacer.')) {
         // Borrar de Supabase primero
-        if (sbDisponible) {
-            try {
-                const evento_id = await sbGetEventoId();
-                if (evento_id) {
-                    await fetch(
-                        `${SUPABASE_URL}/rest/v1/selecciones?evento_id=eq.${evento_id}`,
-                        { method: 'DELETE', headers: SB_HEADERS }
-                    );
-                }
-            } catch(e) { console.warn('[Supabase] Error al borrar:', e.message); }
-        }
+        try { if (window.sbDeleteAll) await window.sbDeleteAll(); }
+        catch(e) { console.warn('[Supabase] Error al borrar:', e.message); }
         photoSelections = {};
         try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
         renderGallery();
@@ -3559,12 +3472,14 @@ function saveCurrentSelections() {
         selectedCategories[category] = isSelected;
         if (isSelected) hasAnySelection = true;
     });
+    const before = JSON.stringify(photoSelections[currentPhotoIndex] || null);
     if (hasAnySelection) {
         photoSelections[currentPhotoIndex] = selectedCategories;
     } else {
         delete photoSelections[currentPhotoIndex];
     }
-    saveSelections();
+    const changed = before !== JSON.stringify(photoSelections[currentPhotoIndex] || null);
+    saveSelections(changed ? currentPhotoIndex : null);
     updateStats();
     updateFilterButtons();
 }
@@ -3628,9 +3543,8 @@ function saveModalSelection() {
         photoSelections[currentPhotoIndex] = selectedCategories;
     } else {
         delete photoSelections[currentPhotoIndex];
-        if (sbDisponible) sbDeleteSelection(currentPhotoIndex).catch(e => console.warn('[Supabase] Delete:', e.message));
     }
-    saveSelections();
+    saveSelections(currentPhotoIndex);
     updateCard(currentPhotoIndex);
     updateStats();
     updateFilterButtons();
@@ -3762,10 +3676,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btnPrevPhoto')?.addEventListener('click', () => navigatePhoto('prev'));
     document.getElementById('btnNextPhoto')?.addEventListener('click', () => navigatePhoto('next'));
 
-    // Polling: sincronizar con otros usuarios cada 30 segundos
-    if (sbDisponible) {
-        setInterval(() => { if (!modalOpen) loadSelections(true); }, 30000);
-    }
+    // Realtime y polling: los maneja js/selector-sb.js
 
     document.addEventListener('keydown', (e) => {
         const modal = document.getElementById('photoModal');
